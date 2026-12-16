@@ -52,7 +52,7 @@ application. See [README.md](README.md) for setup and architecture. Based on the
   credentials out of git. Preserve the Smoothness web library in the WAR as required by
   [build.gradle](build.gradle).
 
-<!-- BEGIN coding-agents shared rules 7.2.0 (generated: edit in acc/iac/docs/coding-agents) -->
+<!-- BEGIN coding-agents shared rules 8.0.0 (generated: edit in acc/iac/docs/coding-agents) -->
 
 ## Shared rules
 
@@ -168,8 +168,21 @@ the pull request's required checks.
   an estimate, and `priority::` left to the person.
 - When asked to plan work for other agents: check claims before filing, list the draft issues
   before filing them, make each self-contained with "Done when" and what not to do, say which can
-  start now and which are blocked or share files, and ask before filing anything
-  security-sensitive (file it confidential).
+  start now and which are blocked or share files.
+
+### Security fixes
+
+- Tell the person about a suspected vulnerability in the session, and keep how to attack it out
+  of anything people outside the project can read (issues, merge requests, commit messages,
+  comments) until they say the fix is deployed. Record it where this file's project rules say,
+  or ask. A missing defense anyone can see from outside, or a dependency's published advisory,
+  is ordinary work.
+- When asked to fix one in a public repository, make and verify the fix in your worktree and
+  stop: the request does not authorize pushing. Push when the person says they are ready to
+  release and deploy it.
+- Until it is deployed, the commit message, merge request and changelog entry say what the code
+  does now, not what the flaw allowed: use the ordinary changelog type, and cite the private
+  record by number only. Add the details to the release notes afterwards, when asked.
 
 ### Review
 
