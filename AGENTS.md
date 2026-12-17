@@ -207,8 +207,10 @@ the pull request's required checks.
 ## Project rules
 
 - Changelog eligibility/types and Breaking trailers: unused; GitHub generates release notes.
-- Milestones and issue status labels: unused. Queue: report opened PRs/issues for maintainer
-  triage; the maintainer manages any organization project.
+- Milestones and issue status labels: unused.
+- Queue: the period's GitHub organization project. A scheduled job adds issues labeled
+  `source::ai`, and pull requests with that label and no linked issue. Label what you open;
+  don't ask the person to add it.
 - Release trigger: changing `VERSION` invokes [.github/workflows/cd.yaml](.github/workflows/cd.yaml),
   publishing a GitHub release with the WAR, publishing the demo Docker image and deploying
   to JLab acctest. Release-only change: `VERSION` only. Change `VERSION` only when asked
