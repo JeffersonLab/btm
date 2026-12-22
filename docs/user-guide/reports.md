@@ -137,7 +137,9 @@ multiplicity hours, Reasons not Ready, cross-check comments and signatures are n
 Changes to the [State Timeline](state-timeline.md#change-history) are listed too, as
 CcProgramInterval, and have their own page, **CcProgramInterval**, with every interval added,
 changed or removed. One recorded from the program PV shows **EPICS** as who made it. The
-Timesheet filter doesn't select them: a timeline change belongs to no one timesheet.
+Timesheet filter doesn't select them. To find the timeline changes that affect a shift, use the
+CcProgramInterval page's **Time Affected** filter, or the link on the Crew Chief timesheet:
+see [Changes that affect a shift](state-timeline.md#changes-that-affect-a-shift).
 
 ## CA Status
 

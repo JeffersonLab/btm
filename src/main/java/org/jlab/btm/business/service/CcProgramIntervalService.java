@@ -13,7 +13,11 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import org.hibernate.envers.AuditReaderFactory;
+import org.jlab.btm.business.util.TimelineDiff;
+import org.jlab.btm.persistence.entity.CcProgramChangeSpan;
 import org.jlab.btm.persistence.entity.CcProgramInterval;
+import org.jlab.btm.persistence.entity.RevisionInfo;
 import org.jlab.btm.persistence.enumeration.TimelineProgram;
 import org.jlab.smoothness.business.exception.UserFriendlyException;
 
@@ -23,6 +27,10 @@ import org.jlab.smoothness.business.exception.UserFriendlyException;
  * <p>Each interval runs from its start until the next interval's start, and the latest one is the
  * current program. Neighboring intervals always have different programs: a change that would leave
  * two alike merges them.
+ *
+ * <p>Every change is kept: Envers writes each interval's versions, and this service records with
+ * the same revision the time whose program the change changed ({@link CcProgramChangeSpan}), which
+ * is what finds the changes that affect a shift.
  */
 @Stateless
 public class CcProgramIntervalService extends AbstractService<CcProgramInterval> {
@@ -134,6 +142,8 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
     }
 
     CcProgramInterval next = next(start);
+    Instant until = startOf(next);
+    List<TimelineDiff.Point> before = snapshot(start, until);
 
     CcProgramInterval interval = new CcProgramInterval();
     interval.setProgram(program);
@@ -145,6 +155,8 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
     if (next != null && next.getProgram() == program) {
       remove(next); // The new interval now covers it
     }
+
+    recordEffect(before, start, until);
   }
 
   /**
@@ -178,6 +190,11 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
               + FRIENDLY.format(next.getStartTime()));
     }
 
+    // Nothing changes before the earlier of the old and new starts, or from the next interval on
+    Instant from = start.isBefore(interval.getStartTime()) ? start : interval.getStartTime();
+    Instant until = startOf(next);
+    List<TimelineDiff.Point> before = snapshot(from, until);
+
     if (previous != null && previous.getProgram() == program) {
       // The interval before it now covers it. It is removed as it was, not changed first, so that
       // its last version in the audit trail is what it really was.
@@ -192,6 +209,8 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
     if (next != null && next.getProgram() == interval.getProgram()) {
       remove(next);
     }
+
+    recordEffect(before, from, until);
   }
 
   /**
@@ -206,12 +225,17 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
 
     CcProgramInterval previous = previous(interval.getStartTime());
     CcProgramInterval next = next(interval.getStartTime());
+    Instant from = interval.getStartTime();
+    Instant until = startOf(next);
+    List<TimelineDiff.Point> before = snapshot(from, until);
 
     remove(interval);
 
     if (previous != null && next != null && previous.getProgram() == next.getProgram()) {
       remove(next);
     }
+
+    recordEffect(before, from, until);
   }
 
   /**
@@ -236,13 +260,75 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
       return false;
     }
 
+    List<TimelineDiff.Point> before = snapshot(at, null);
+
     CcProgramInterval interval = new CcProgramInterval();
     interval.setProgram(program);
     interval.setStartTime(at);
 
     create(interval);
 
+    recordEffect(before, at, null);
+
     return true;
+  }
+
+  /**
+   * @param from A time
+   * @param until A later time, exclusive; null for the end of the timeline
+   * @return The program from "from" until "until": the interval "from" falls in, and each that
+   *     starts after it, as values that a change to the intervals doesn't change
+   */
+  private List<TimelineDiff.Point> snapshot(Instant from, Instant until) {
+    TypedQuery<CcProgramInterval> query =
+        em.createQuery(
+            "select i from CcProgramInterval i where i.startTime >= "
+                + "coalesce((select max(j.startTime) from CcProgramInterval j "
+                + "where j.startTime <= :from), :from) "
+                + (until == null ? "" : "and i.startTime < :until ")
+                + "order by i.startTime asc",
+            CcProgramInterval.class);
+
+    query.setParameter("from", from);
+
+    if (until != null) {
+      query.setParameter("until", until);
+    }
+
+    return query.getResultList().stream()
+        .map(interval -> new TimelineDiff.Point(interval.getStartTime(), interval.getProgram()))
+        .toList();
+  }
+
+  /**
+   * Records, with the transaction's revision, the time whose program the change just made changed.
+   * A change that leaves every program as it was records nothing.
+   *
+   * @param before The timeline from "from" until "until" before the change
+   * @param from The earliest time the change could affect
+   * @param until The time from which the change affects nothing; null for the end of the timeline
+   */
+  @SuppressWarnings("deprecation") // getCurrentRevision: see below
+  private void recordEffect(List<TimelineDiff.Point> before, Instant from, Instant until) {
+    List<TimelineDiff.Span> spans = TimelineDiff.diff(before, snapshot(from, until), from, until);
+
+    if (spans.isEmpty()) {
+      return;
+    }
+
+    // The revision Envers will write the intervals' versions under when the transaction ends.
+    // Envers has deprecated this method since 5.2 without replacing it; it is the only way to
+    // refer to the revision before then.
+    RevisionInfo revision = AuditReaderFactory.get(em).getCurrentRevision(RevisionInfo.class, true);
+
+    for (TimelineDiff.Span span : spans) {
+      em.persist(
+          new CcProgramChangeSpan(revision, span.start(), span.end(), span.before(), span.after()));
+    }
+  }
+
+  private static Instant startOf(CcProgramInterval interval) {
+    return interval == null ? null : interval.getStartTime();
   }
 
   private Instant validate(TimelineProgram program, Instant start) throws UserFriendlyException {

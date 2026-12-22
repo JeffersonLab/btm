@@ -108,6 +108,23 @@
                     </li>
                 </c:if>
             </ul>
+            <c:url var="timelineChangesUrl" value="/reports/activity-audit/cc-program-interval">
+                <c:param name="start" value="${timelineChangeStart}"/>
+                <c:param name="end" value="${timelineChangeEnd}"/>
+            </c:url>
+            <p id="timeline-changes" title="Changes to the State Timeline that changed the program of some time in this shift, whenever they were made; log in to see them">
+                State Timeline changes that affect this shift:
+                <c:choose>
+                    <c:when test="${timelineChangeCount eq 0}">
+                        none recorded.
+                    </c:when>
+                    <c:otherwise>
+                        <a href="${fn:escapeXml(timelineChangesUrl)}"><c:out value="${timelineChangeCount}"/></a>,
+                        <a href="${fn:escapeXml(timelineChangesUrl)}&amp;source=hand"><c:out value="${timelineHandChangeCount}"/> by hand</a><c:if test="${timelineChangeAfterSignCount gt 0}">;
+                            <strong id="timeline-changes-after-signing"><c:out value="${timelineChangeAfterSignCount}"/> made after this timesheet was first signed</strong></c:if>.
+                    </c:otherwise>
+                </c:choose>
+            </p>
             <h5>Hall Time Accounting</h5>
             <t:cross-check-summary hallAvailabilityList="${hallAvailabilityList}"
                                    expHallHourTotalsList="${expHallHourTotalsList}" modeCheck="${modeCrossCheck}"

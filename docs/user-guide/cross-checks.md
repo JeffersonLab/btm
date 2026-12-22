@@ -81,6 +81,12 @@ shift's totals agree. Only hours that have ended and that the timeline covers ar
 there are none, such as for a shift from before the timeline was first recorded, the check shows
 **N/A**. A failure names the hours; the **Hourly** tab has each hour's values.
 
+Under the checks, **State Timeline changes that affect this shift** counts the
+[changes to the timeline](state-timeline.md#changes-that-affect-a-shift) that changed the program
+of some time in the shift, and how many of them were made by hand; each number links to the list
+(log in to see it). If any were made after the timesheet was first signed, it says how many: the
+measured hours have changed since someone signed for them.
+
 **Hall Time Accounting** has a row for each hall:
 
 - **CC Shift Hours Status**: whether the hall's hours needed for this shift are saved (the
@@ -136,8 +142,10 @@ For a failed Timeline Check:
 
 1. Find the hours on the **Hourly** tab, and compare the timesheet's Measured and Reported
    accelerator tables for them.
-2. If the measured values are wrong, correct their source: the
+2. Follow the **State Timeline changes that affect this shift** link to see whether the timeline
+   was changed after the hours were saved, and by whom.
+3. If the measured values are wrong, correct their source: the
    [State Timeline](state-timeline.md#correcting-the-timeline) for the program, DTM for the
    downtime. **Reload** the cross-checks afterwards.
-3. Then edit the reported hours to match the measured ones.
-4. If you report something else on purpose, explain it in **Crew Chief Comments**.
+4. Then edit the reported hours to match the measured ones.
+5. If you report something else on purpose, explain it in **Crew Chief Comments**.

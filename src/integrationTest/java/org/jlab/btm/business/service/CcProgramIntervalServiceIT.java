@@ -18,7 +18,9 @@ import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.jlab.btm.business.util.ProgramAccounting.Span;
 import org.jlab.btm.persistence.entity.CcAccHour;
+import org.jlab.btm.persistence.entity.CcProgramChangeSpan;
 import org.jlab.btm.persistence.entity.CcProgramInterval;
+import org.jlab.btm.persistence.entity.RevisionInfo;
 import org.jlab.btm.persistence.enumeration.TimelineProgram;
 import org.jlab.smoothness.business.exception.UserFriendlyException;
 import org.junit.jupiter.api.AfterAll;
@@ -66,14 +68,18 @@ class CcProgramIntervalServiceIT {
             .applySetting("hibernate.connection.password", ORACLE.getPassword())
             .applySetting("hibernate.hbm2ddl.auto", "none")
             .applySetting("jakarta.persistence.validation.mode", "none")
-            // These tests roll back, and versions are only written at commit: the audit trail is
-            // tested in CcProgramIntervalAuditIT
-            .applySetting("hibernate.integration.envers.enabled", "false")
+            // As in persistence.xml. A change to the timeline asks Envers for its revision; these
+            // tests roll back, so nothing of it is kept: the audit trail is tested in
+            // CcProgramIntervalAuditIT
+            .applySetting("hibernate.id.db_structure_naming_strategy", "single")
+            .applySetting("org.hibernate.envers.store_data_at_delete", "true")
             .build();
     try {
       factory =
           new MetadataSources(registry)
               .addAnnotatedClass(CcProgramInterval.class)
+              .addAnnotatedClass(CcProgramChangeSpan.class)
+              .addAnnotatedClass(RevisionInfo.class)
               .addAnnotatedClass(CcAccHour.class)
               .buildMetadata()
               .buildSessionFactory();

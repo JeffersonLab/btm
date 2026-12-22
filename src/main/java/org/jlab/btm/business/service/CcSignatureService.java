@@ -9,12 +9,14 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigInteger;
+import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.jlab.btm.business.service.audit.CcProgramIntervalAudService;
 import org.jlab.btm.business.util.CALoadException;
 import org.jlab.btm.persistence.entity.*;
 import org.jlab.btm.persistence.enumeration.Role;
@@ -41,6 +43,7 @@ public class CcSignatureService extends AbstractService<CcSignature> {
   @EJB CcShiftService shiftService;
   @EJB PdShiftPlanService planService;
   @EJB DowntimeService downService;
+  @EJB CcProgramIntervalAudService timelineHistoryService;
 
   @PersistenceContext(unitName = "webappPU")
   private EntityManager em;
@@ -398,6 +401,26 @@ public class CcSignatureService extends AbstractService<CcSignature> {
     request.setAttribute("dtmHourList", dtmHourList);
     request.setAttribute("downHourlyCrossCheckList", downHourlyCrossCheckList);
     request.setAttribute("timelineCrossCheck", timelineCrossCheck);
+
+    // State Timeline changes that changed a program within the shift, to link to their history
+    TimelineChangeFilter timelineChanges =
+        TimelineChangeFilter.affecting(startHour, startOfNextShift);
+    Date firstSigned =
+        signatureList.stream().map(CcSignature::getSignedDate).min(Date::compareTo).orElse(null);
+    SimpleDateFormat friendly = new SimpleDateFormat(TimeUtil.getFriendlyDateTimePattern());
+
+    request.setAttribute(
+        "timelineChangeCount", timelineHistoryService.countFilterList(timelineChanges));
+    request.setAttribute(
+        "timelineHandChangeCount",
+        timelineHistoryService.countFilterList(timelineChanges.byHandOnly()));
+    request.setAttribute(
+        "timelineChangeAfterSignCount",
+        firstSigned == null
+            ? 0L
+            : timelineHistoryService.countFilterList(timelineChanges.madeAfter(firstSigned)));
+    request.setAttribute("timelineChangeStart", friendly.format(startHour));
+    request.setAttribute("timelineChangeEnd", friendly.format(startOfNextShift));
 
     // DEBUG
     /*for(int i = 0; i < hallAvailabilityList.size(); i++) {

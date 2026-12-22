@@ -110,12 +110,42 @@ The changes are listed latest first:
 | Change | **Added**, **Changed** or **Removed**. |
 | Program, Start | The interval after the change; for a removal, the interval as it was. |
 | Before the Change | For **Changed**: the program and start it had before. |
+| Time Affected | The time whose program the change changed, and from what to what: see [below](#changes-that-affect-a-shift). |
 | Interval ID | The interval's number; select it to see only that interval's changes. |
 | Revision ID | The transaction's number in the Activity Audit. Changes made together, such as a removal and the merge it causes, share one. |
 
 A save that changes neither the program nor the start is not a change, and isn't listed. Changes
 made before BTM kept this history are not listed either: for those, an interval shows only who
 last changed it.
+
+### Changes that affect a shift
+
+A change can affect far more time than its interval's start suggests, because an interval runs
+until the next one starts. Removing an interval that began two days ago changes the program of
+all the time it covered; moving a start changes only the time between the old start and the new.
+With each change BTM records the **Time Affected**: each time range whose program became a
+different one, such as "02-Jan-2026 08:00:00 to 02-Jan-2026 09:30:00: OFF (SAM) → PHYSICS".
+
+- A change of the current program has no end, shown as "on": it reached to the end of the
+  timeline, which was the moment the change was made. It affects the shifts up to that moment,
+  not later ones, which got their program from it but were not changed by it.
+- "no program" stands for time that no interval covers, before the first one.
+- A change that merges two intervals affects only the time whose program changed, not the time
+  of the interval that went away with it.
+
+To list the changes that affect a shift, or any other time:
+
+- on a Crew Chief timesheet, the cross-checks' **Shift Summary** says how many **State Timeline changes
+  affect this shift** and how many were made by hand, each number a link to the list. It also
+  says how many were made **after this timesheet was first signed**, if any;
+- on the change history page, open the filter and choose a **Time Affected** range, such as
+  **Previous CC Shift** or custom start and end times. **Made: By hand** leaves out the changes
+  recorded from the program PV.
+
+The list has every change that changed the program of some time in the range, whenever it was
+made, including removals and changes to intervals that start outside the range. A change is in
+the list of each shift it affects. Changes made before BTM recorded the time affected have none
+and are not found by this filter.
 
 ## Effect on timesheets
 
