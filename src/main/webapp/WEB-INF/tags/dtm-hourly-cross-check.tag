@@ -5,6 +5,7 @@
 <%@taglib prefix="btm" uri="jlab.tags.btm" %>
 <%@taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@attribute name="hourCrossCheckList" required="true" type="java.util.List" %>
+<%@attribute name="timelineCrossCheckList" required="true" type="java.util.List" %>
 <%@attribute name="dtmHourList" required="true" type="java.util.List" %>
 <%@attribute name="btmHourList" required="true" type="java.util.List" %>
 <h3>BTM vs DTM</h3>
@@ -65,15 +66,25 @@
                 Low Program
             </th>
             <th title="DTM tuning event downtime is no more than ten minutes over PHYSICS: TUNING ≤ PHYSICS + 10min">High Tuning</th>
+            <th title="Reported accelerator program time is within 0.01 hours of the State Timeline's, with DTM blocked event downtime during STUDIES, NPES RESTORE and ACC as INTERNAL DOWN">Timeline</th>
         </tr>
         </thead>
         <tbody>
-        <c:forEach items="${hourCrossCheckList}" var="hour">
+        <c:forEach items="${hourCrossCheckList}" var="hour" varStatus="status">
+            <c:set value="${timelineCrossCheckList.get(status.index)}" var="timelineHour"/>
             <tr>
             <fmt:formatDate value="${hour.dayAndHour}" pattern="dd MMM yyyy HH:mm z" var="fullDate"/>
             <th title="${fullDate}"><fmt:formatDate value="${hour.dayAndHour}" pattern="HH"/></th>
             <td class="${not hour.lowProgramPassed ? 'ui-state-error' : ''}">${not hour.lowProgramPassed ? 'X' : '✔'}</td>
             <td class="${not hour.highTuningPassed ? 'ui-state-error' : ''}">${not hour.highTuningPassed ? 'X' : '✔'}</td>
+            <c:choose>
+                <c:when test="${timelineHour.checked}">
+                    <td class="${not timelineHour.passed ? 'ui-state-error' : ''}">${not timelineHour.passed ? 'X' : '✔'}</td>
+                </c:when>
+                <c:otherwise>
+                    <td title="The State Timeline doesn't cover this hour, or the hour hasn't ended">N/A</td>
+                </c:otherwise>
+            </c:choose>
             </tr>
         </c:forEach>
         </tbody>
@@ -90,6 +101,14 @@
                 <li>
                     <span>[<fmt:formatDate value="${hour.dayAndHour}" pattern="HH"/>]</span> <c:out
                         value="${hour.highTuningMessage}"/>
+                </li>
+            </c:if>
+        </c:forEach>
+        <c:forEach items="${timelineCrossCheckList}" var="hour">
+            <c:if test="${not hour.passed}">
+                <li>
+                    <span>[<fmt:formatDate value="${hour.dayAndHour}" pattern="HH"/>]</span> <c:out
+                        value="${hour.message}"/>
                 </li>
             </c:if>
         </c:forEach>

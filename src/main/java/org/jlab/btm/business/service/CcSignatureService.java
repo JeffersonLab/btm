@@ -9,6 +9,7 @@ import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigInteger;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -363,6 +364,13 @@ public class CcSignatureService extends AbstractService<CcSignature> {
     List<DowntimeHourCrossCheck> downHourlyCrossCheckList =
         downService.getCrossCheckHourList(accAvailability.getHourList(), dtmHourList);
 
+    // Timeline check: reported hours against the State Timeline with DTM's downtime
+    CcTimelineCrossCheck timelineCrossCheck =
+        new CcTimelineCrossCheck(
+            accAvailability.getHourList(),
+            accHourService.findInTimeline(startHour, endHour),
+            Instant.now());
+
     request.setAttribute("plan", plan);
     request.setAttribute("accAvailability", accAvailability);
     request.setAttribute("hallAvailabilityList", hallAvailabilityList);
@@ -389,6 +397,7 @@ public class CcSignatureService extends AbstractService<CcSignature> {
 
     request.setAttribute("dtmHourList", dtmHourList);
     request.setAttribute("downHourlyCrossCheckList", downHourlyCrossCheckList);
+    request.setAttribute("timelineCrossCheck", timelineCrossCheck);
 
     // DEBUG
     /*for(int i = 0; i < hallAvailabilityList.size(); i++) {

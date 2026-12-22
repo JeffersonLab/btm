@@ -4,7 +4,8 @@
 
 The Crew Chief and the halls measure different things, so their figures can't simply be
 compared. The Crew Chief [timesheet](timesheets.md#crew-chief-timesheet) compares them roughly,
-and also compares its figures with DTM's downtime. A failed cross-check is a prompt to look
+and also compares its figures with DTM's downtime and with the
+[State Timeline](state-timeline.md). A failed cross-check is a prompt to look
 again and talk to the hall, not an error: the timesheet can still be saved and signed, with a
 comment explaining it.
 
@@ -37,7 +38,8 @@ hour counts as zero, so ask the halls to save those hours first (see
 [What the Crew Chief needs from the halls](timesheets.md#what-the-crew-chief-needs-from-the-halls)).
 
 Most checks allow 10 minutes' slack, so that a few minutes' difference in how the figures were
-recorded doesn't fail them.
+recorded doesn't fail them. The Timeline Check allows only 0.01 hours (36 seconds): both of its
+sides come from the same records.
 
 ## The cross-check panel
 
@@ -61,6 +63,23 @@ and checks:
 |---|---|
 | Low Program Check | PHYSICS + INTERNAL DOWN ≥ BLOCKED − 10 min: DTM doesn't have the machine down for longer than BTM had it scheduled to run. |
 | High Tuning Check | PHYSICS ≥ TUNING − 10 min. |
+| Timeline Check | In every hour, each reported accelerator program value is within 0.01 hours of the value calculated from the State Timeline and DTM. |
+
+The **Timeline Check** compares the hours you report with the
+[measured](state-timeline.md#effect-on-timesheets) ones: the State Timeline's program time, with
+DTM's CEBAF Blocked downtime during Studies, NPES Restore and ACC as INTERNAL DOWN. The reports
+use the reported hours, so an hour that differs brings back a disagreement between BTM and DTM.
+It fails when:
+
+- a value was entered by hand that differs from the measured one, such as an INTERNAL DOWN that
+  DTM has no event for;
+- the State Timeline or a DTM event was corrected after the hour was saved: the measured value
+  follows the correction, the saved one doesn't.
+
+Every hour must pass by itself: time reported in the wrong hour of the shift fails, even if the
+shift's totals agree. Only hours that have ended and that the timeline covers are checked. If
+there are none, such as for a shift from before the timeline was first recorded, the check shows
+**N/A**. A failure names the hours; the **Hourly** tab has each hour's values.
 
 **Hall Time Accounting** has a row for each hall:
 
@@ -100,8 +119,9 @@ over a check's heading to see when it passes.
 ### Hourly
 
 The same checks hour by hour, with each failure's message in minutes and prefixed by its hour,
-and a **BTM vs DTM** downtime check for each hour. Use it to find the hour a shift-level
-discrepancy comes from.
+and a **BTM vs DTM** downtime check for each hour, with a **Timeline** column for the Timeline
+Check: its message gives each program that differs, as reported vs calculated, in hours. Use it
+to find the hour a shift-level discrepancy comes from.
 
 ## Resolving a discrepancy
 
@@ -111,3 +131,13 @@ discrepancy comes from.
    more ABU than the Crew Chief's Up and Tune; raise Up or Tune to match. See
    [Common issues](common-issues.md).
 4. If the difference is real, explain it in **Crew Chief Comments** before signing.
+
+For a failed Timeline Check:
+
+1. Find the hours on the **Hourly** tab, and compare the timesheet's Measured and Reported
+   accelerator tables for them.
+2. If the measured values are wrong, correct their source: the
+   [State Timeline](state-timeline.md#correcting-the-timeline) for the program, DTM for the
+   downtime. **Reload** the cross-checks afterwards.
+3. Then edit the reported hours to match the measured ones.
+4. If you report something else on purpose, explain it in **Crew Chief Comments**.

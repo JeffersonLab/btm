@@ -78,6 +78,17 @@
                     <th title="DTM tuning event downtime is no more than ten minutes over PHYSICS: TUNING ≤ PHYSICS + 10min">High Tuning Check</th>
                         <td class="${downCrossCheck.isHighTuningPassed() ? '' : 'ui-state-error'}">${downCrossCheck.isHighTuningPassed() ? '✔' : 'X'}</td>
                     </tr>
+                    <tr>
+                        <th title="Reported accelerator program time is within 0.01 hours of the State Timeline's, with DTM blocked event downtime during STUDIES, NPES RESTORE and ACC as INTERNAL DOWN, in each hour the timeline covers">Timeline Check</th>
+                        <c:choose>
+                            <c:when test="${timelineCrossCheck.checked}">
+                                <td class="${timelineCrossCheck.passed ? '' : 'ui-state-error'}">${timelineCrossCheck.passed ? '✔' : 'X'}</td>
+                            </c:when>
+                            <c:otherwise>
+                                <td title="The State Timeline covers no hour of this shift that has ended">N/A</td>
+                            </c:otherwise>
+                        </c:choose>
+                    </tr>
                 </tbody>
             </table>
             <ul class="reason-list">
@@ -89,6 +100,11 @@
                 <c:if test="${!downCrossCheck.isHighTuningPassed()}">
                     <li>
                         <c:out value="${downCrossCheck.highTuningMessage}"/>
+                    </li>
+                </c:if>
+                <c:if test="${!timelineCrossCheck.passed}">
+                    <li>
+                        <c:out value="${timelineCrossCheck.message}"/>
                     </li>
                 </c:if>
             </ul>
@@ -145,7 +161,7 @@
     <div id="cross-check-hourly-tab" class="cross-check-details">
         <div id="cross-check-hourly-detail-panel">
             <div id="dtm-btm-hourly-accordion" class="accordion">
-                <t:dtm-hourly-cross-check hourCrossCheckList="${downHourlyCrossCheckList}" dtmHourList="${dtmHourList}" btmHourList="${accAvailability.hourList}"/>
+                <t:dtm-hourly-cross-check hourCrossCheckList="${downHourlyCrossCheckList}" timelineCrossCheckList="${timelineCrossCheck.hourList}" dtmHourList="${dtmHourList}" btmHourList="${accAvailability.hourList}"/>
             </div>
             <div class="accordion">
                 <t:hall-hourly-cross-check hall="A" hourCrossCheckList="${hallAHourCrossCheckList}" expHourList="${expHallAvailabilityList.get(0).hourList}" ccHourList="${hallAvailabilityList.get(0).hourList}"/>

@@ -104,3 +104,5 @@ measured them. A note under the table says so.
 
 Changing the timeline changes the measured values of the timesheets it overlaps, but not the
 reported values already saved. To bring a saved timesheet into line, edit its reported values.
+Until then its [Timeline Check](cross-checks.md#shift-summary) fails, which also marks the day on
+the [Review Calendar](reports.md#review-calendar).
