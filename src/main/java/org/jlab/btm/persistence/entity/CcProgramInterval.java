@@ -7,6 +7,8 @@ import java.io.Serializable;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.Date;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 import org.jlab.btm.persistence.enumeration.TimelineProgram;
 
 /**
@@ -19,8 +21,13 @@ import org.jlab.btm.persistence.enumeration.TimelineProgram;
  * <p>The start is an Instant, not a Date like the hour entities: Hibernate binds it with its UTC
  * offset, so a start in the repeated hour at the end of daylight saving time is stored as the
  * instant it is.
+ *
+ * <p>Each add, change and removal is kept as a version in CC_PROGRAM_INTERVAL_AUD, with the
+ * revision saying who made it and when. The modifier columns here are not part of a version: the
+ * revision has that, and a version records only a change of the program or the start.
  */
 @Entity
+@Audited
 @Table(
     name = "CC_PROGRAM_INTERVAL",
     schema = "BTM_OWNER",
@@ -51,10 +58,12 @@ public class CcProgramInterval implements Serializable {
   private TimelineProgram program;
 
   /** Who added or last changed the interval; null if it was recorded from EPICS. */
+  @NotAudited
   @Size(max = 64)
   @Column(name = "MODIFIED_BY", length = 64)
   private String modifiedBy;
 
+  @NotAudited
   @Column(name = "MODIFIED_DATE")
   @Temporal(TemporalType.TIMESTAMP)
   private Date modifiedDate;

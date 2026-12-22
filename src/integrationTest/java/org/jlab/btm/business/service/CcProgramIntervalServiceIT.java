@@ -66,6 +66,9 @@ class CcProgramIntervalServiceIT {
             .applySetting("hibernate.connection.password", ORACLE.getPassword())
             .applySetting("hibernate.hbm2ddl.auto", "none")
             .applySetting("jakarta.persistence.validation.mode", "none")
+            // These tests roll back, and versions are only written at commit: the audit trail is
+            // tested in CcProgramIntervalAuditIT
+            .applySetting("hibernate.integration.envers.enabled", "false")
             .build();
     try {
       factory =

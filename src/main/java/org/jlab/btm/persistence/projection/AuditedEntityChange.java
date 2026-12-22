@@ -26,6 +26,26 @@ public class AuditedEntityChange {
       Class entityClass,
       Date date,
       Hall hall) {
+    this(revision, type, entityId, entityClass, date, hall, null);
+  }
+
+  /**
+   * @param revision The revision the change is part of
+   * @param type Whether the entity was added, changed or removed
+   * @param entityId The entity's ID
+   * @param entityClass The entity's class
+   * @param date The hour, the shift's start, or the interval's start
+   * @param hall The hall, for an experimenter's shift or hour
+   * @param program The program's label, for a State Timeline interval
+   */
+  public AuditedEntityChange(
+      long revision,
+      RevisionType type,
+      BigInteger entityId,
+      Class entityClass,
+      Date date,
+      Hall hall,
+      String program) {
     this.revision = revision;
     this.type = type;
     this.entityId = entityId;
@@ -56,6 +76,10 @@ public class AuditedEntityChange {
       case "CcAccHour":
         this.url = "/reports/activity-audit/cc-acc-hour?entityId=" + entityId;
         this.name = hourFormat.format(date);
+        break;
+      case "CcProgramInterval":
+        this.url = "/reports/activity-audit/cc-program-interval?entityId=" + entityId;
+        this.name = program + " from " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(date);
         break;
       default:
         this.url = "Unknown";

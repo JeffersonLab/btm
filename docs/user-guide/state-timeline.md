@@ -34,6 +34,7 @@ through them):
 | Start, End | When the interval started and ended; **Current** for the latest. Hover over a time to see its time zone. |
 | Hours | The interval's length; the current interval counts up to now. |
 | Recorded By | **EPICS** if BTM recorded it from the program PV; otherwise who entered or last changed it. Hover to see when. |
+| Changes | **History** opens the interval's [change history](#change-history). |
 
 There is no Down program. Downtime is recorded in DTM, not on the timeline:
 [timesheets](timesheets.md) count DTM downtime during Studies, NPES Restore and ACC as Internal
@@ -87,6 +88,34 @@ The rules:
   is already ... at ..."). Editing an interval to its neighbour's program merges the two.
 - Neighbouring intervals with the same program are merged. Removing the only STUDIES interval
   between two PHYSICS intervals, for example, leaves one PHYSICS interval.
+
+## Change history
+
+BTM keeps every change to the timeline: each interval added, changed or removed, by hand or from
+the program PV, with who made the change, when, and from which computer. A removed interval stays
+in the history as it was, including one removed because a change merged it with its neighbour.
+
+To see it, log in and either:
+
+- select **History** on an interval's row, for that interval's changes; or
+- follow the **change history** link under the table, for every interval's changes, including
+  those of intervals that are no longer on the timeline. This is the **CcProgramInterval** page of
+  the [Activity Audit](reports.md#activity-audit).
+
+The changes are listed latest first:
+
+| Column | Meaning |
+|---|---|
+| Modified Date, Modified By, Computer | When the change was made, by whom and from where. **EPICS**, with no computer, if BTM recorded it from the program PV. |
+| Change | **Added**, **Changed** or **Removed**. |
+| Program, Start | The interval after the change; for a removal, the interval as it was. |
+| Before the Change | For **Changed**: the program and start it had before. |
+| Interval ID | The interval's number; select it to see only that interval's changes. |
+| Revision ID | The transaction's number in the Activity Audit. Changes made together, such as a removal and the merge it causes, share one. |
+
+A save that changes neither the program nor the start is not a change, and isn't listed. Changes
+made before BTM kept this history are not listed either: for those, an interval shows only who
+last changed it.
 
 ## Effect on timesheets
 

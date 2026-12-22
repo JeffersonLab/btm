@@ -178,13 +178,15 @@ public class CcProgramIntervalService extends AbstractService<CcProgramInterval>
               + FRIENDLY.format(next.getStartTime()));
     }
 
-    interval.setProgram(program);
-    interval.setStartTime(start);
-    stamp(interval);
-
     if (previous != null && previous.getProgram() == program) {
-      remove(interval); // The interval before it now covers it
+      // The interval before it now covers it. It is removed as it was, not changed first, so that
+      // its last version in the audit trail is what it really was.
+      remove(interval);
       interval = previous;
+    } else {
+      interval.setProgram(program);
+      interval.setStartTime(start);
+      stamp(interval);
     }
 
     if (next != null && next.getProgram() == interval.getProgram()) {

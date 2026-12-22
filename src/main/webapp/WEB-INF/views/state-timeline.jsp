@@ -76,6 +76,7 @@
                             <th>End</th>
                             <th>Hours</th>
                             <th>Recorded By</th>
+                            <th>Changes</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -114,6 +115,9 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
+                                <td><a title="Who changed this interval, and when (log in to see it)"
+                                       href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval?entityId=${interval.ccProgramIntervalId}">History</a>
+                                </td>
                             </tr>
                         </c:forEach>
                         </tbody>
@@ -132,6 +136,10 @@
                     <p>No program has been recorded.</p>
                 </c:otherwise>
             </c:choose>
+            <p id="change-history-note">Every add, change and removal is kept, with who made it and when,
+                including intervals that were removed: see the
+                <a href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval">change
+                    history</a> (log in to see it).</p>
             <c:if test="${not editable}">
                 <span class="login-message">You must authenticate as a Crew Chief or Operability Manager to edit</span>
             </c:if>
