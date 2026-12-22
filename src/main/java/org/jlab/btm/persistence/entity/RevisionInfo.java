@@ -30,12 +30,12 @@ public class RevisionInfo implements Serializable {
   @Column(name = "REVTSTMP")
   private long ts;
 
-  @Basic(optional = false)
+  /** Who made the change; null if the app made it itself, outside a request. */
   @Column(name = "USERNAME", length = 64)
   @Size(max = 64)
   private String username;
 
-  @Basic(optional = false)
+  /** The computer the request came from; null if the app made the change itself. */
   @Column(name = "ADDRESS", length = 64)
   @Size(max = 64)
   private String address;
@@ -92,6 +92,18 @@ public class RevisionInfo implements Serializable {
 
   public void setAddress(String address) {
     this.address = address;
+  }
+
+  /**
+   * @return Whether the app recorded this revision from the program PV: it has no user, and changes
+   *     only the State Timeline. Needs the change list.
+   */
+  public boolean isRecordedFromEpics() {
+    return username == null
+        && changeList != null
+        && !changeList.isEmpty()
+        && changeList.stream()
+            .allMatch(change -> change.getEntityClass() == CcProgramInterval.class);
   }
 
   public List<AuditedEntityChange> getChangeList() {

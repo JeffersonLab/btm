@@ -78,6 +78,7 @@
                 <li><a href="${pageContext.request.contextPath}/reports/activity-audit/cc-shift">CCShift</a></li>
                 <li><a href="${pageContext.request.contextPath}/reports/activity-audit/exp-hour">ExpHour</a></li>
                 <li><a href="${pageContext.request.contextPath}/reports/activity-audit/cc-acc-hour">CcAccHour</a></li>
+                <li><a href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval">CcProgramInterval</a></li>
             </ul>
             <div class="message-box"><c:out value="${selectionMessage}"/></div>
             <div>
@@ -97,8 +98,8 @@
                                 <tr>
                                     <td><c:out value="${revision.id}"/></td>
                                     <td><fmt:formatDate value="${revision.revisionDate}" pattern="${s:getFriendlyDateTimePattern()}"/></td>
-                                    <td><c:out value="${revision.username != null ? s:formatUsername(revision.username) : revision.username}"/></td>
-                                    <td><c:out value="${btm:getHostnameFromIp(revision.address)}"/></td>
+                                    <td><c:out value="${revision.username != null ? s:formatUsername(revision.username) : (revision.recordedFromEpics ? 'EPICS' : '')}"/></td>
+                                    <td><c:if test="${revision.address ne null}"><c:out value="${btm:getHostnameFromIp(revision.address)}"/></c:if></td>
                                     <td>
                                         <c:if test="${fn:length(revision.changeList) > 0}">
                                             <ul class="table-cell-list">

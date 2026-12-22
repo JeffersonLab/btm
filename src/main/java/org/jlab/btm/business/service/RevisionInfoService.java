@@ -21,6 +21,7 @@ import org.jlab.btm.persistence.entity.audit.CcAccHourAud;
 import org.jlab.btm.persistence.entity.audit.CcShiftAud;
 import org.jlab.btm.persistence.entity.audit.ExpHourAud;
 import org.jlab.btm.persistence.entity.audit.ExpShiftAud;
+import org.jlab.btm.persistence.enumeration.TimelineProgram;
 import org.jlab.btm.persistence.enumeration.TimesheetType;
 import org.jlab.btm.persistence.projection.AuditedEntityChange;
 import org.jlab.smoothness.business.util.TimeUtil;
@@ -218,7 +219,12 @@ public class RevisionInfoService extends AbstractService<RevisionInfo> {
             "select 'ES', exp_shift_id, revtype, to_char(start_day_and_hour, 'YYYY-MM-DD HH24'), hall from btm_owner.exp_shift_aud where rev = :revision "
                 + "union select 'CS', cc_shift_id, revtype, to_char(start_day_and_hour, 'YYYY-MM-DD HH24'), 'A' from btm_owner.cc_shift_aud where rev = :revision "
                 + "union select 'EH', exp_hour_id, revtype, to_char(day_and_hour, 'YYYY-MM-DD HH24'), hall from btm_owner.exp_hour_aud where rev = :revision "
-                + "union select 'CAH', cc_acc_hour_id, revtype, to_char(day_and_hour, 'YYYY-MM-DD HH24'), 'A' from btm_owner.cc_acc_hour_aud where rev = :revision ");
+                + "union select 'CAH', cc_acc_hour_id, revtype, to_char(day_and_hour, 'YYYY-MM-DD HH24'), 'A' from btm_owner.cc_acc_hour_aud where rev = :revision "
+                // An interval's start is to the second, and is read as seconds since the epoch so
+                // that one in the repeated hour at the end of daylight saving time is unambiguous
+                + "union select 'CPI', cc_program_interval_id, revtype, "
+                + "to_char(round((cast(sys_extract_utc(start_time) as date) - date '1970-01-01') * 86400)), "
+                + "program from btm_owner.cc_program_interval_aud where rev = :revision ");
 
     q.setParameter("revision", revision);
 
@@ -234,6 +240,22 @@ public class RevisionInfoService extends AbstractService<RevisionInfo> {
         RevisionType type = fromNumber((Number) row[2]);
 
         String dateStr = (String) row[3];
+        // A hall's letter, or an interval's program; a Character or a String, depending on the
+        // driver's type for the union's column
+        String detail = String.valueOf(row[4]).trim();
+
+        if (entityClass == CcProgramInterval.class) {
+          changeList.add(
+              new AuditedEntityChange(
+                  revision,
+                  type,
+                  entityId,
+                  entityClass,
+                  new Date(Long.parseLong(dateStr.trim()) * 1000),
+                  null,
+                  TimelineProgram.valueOf(detail).getLabel()));
+          continue;
+        }
 
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH");
 
@@ -244,7 +266,7 @@ public class RevisionInfoService extends AbstractService<RevisionInfo> {
           throw new RuntimeException(e);
         }
 
-        Hall hall = Hall.valueOf(String.valueOf((Character) row[4]));
+        Hall hall = Hall.valueOf(detail);
         changeList.add(new AuditedEntityChange(revision, type, entityId, entityClass, date, hall));
       }
     }
@@ -265,6 +287,8 @@ public class RevisionInfoService extends AbstractService<RevisionInfo> {
         entityClass = CcShift.class;
       } else if (s.equals("CAH")) {
         entityClass = CcAccHour.class;
+      } else if (s.equals("CPI")) {
+        entityClass = CcProgramInterval.class;
       }
     }
 

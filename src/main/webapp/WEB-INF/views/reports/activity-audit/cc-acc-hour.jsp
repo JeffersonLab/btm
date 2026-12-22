@@ -47,6 +47,7 @@
                 <li><a href="${pageContext.request.contextPath}/reports/activity-audit/cc-shift">CcShift</a></li>
                 <li><a href="${pageContext.request.contextPath}/reports/activity-audit/exp-hour">ExpHour</a></li>
                 <li>CcAccHour</li>
+                <li><a href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval">CcProgramInterval</a></li>
             </ul>                             
             <c:choose>
                 <c:when test="${param.entityId == null}">

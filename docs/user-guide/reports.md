@@ -134,6 +134,11 @@ Each changed item links to its history, version by version: Crew Chief and exper
 information, experimenter hours and Crew Chief accelerator hours. Crew Chief hall and
 multiplicity hours, Reasons not Ready, cross-check comments and signatures are not shown here.
 
+Changes to the [State Timeline](state-timeline.md#change-history) are listed too, as
+CcProgramInterval, and have their own page, **CcProgramInterval**, with every interval added,
+changed or removed. One recorded from the program PV shows **EPICS** as who made it. The
+Timesheet filter doesn't select them: a timeline change belongs to no one timesheet.
+
 ## CA Status
 
 The EPICS PVs that BTM monitors for the measured values (BOOM's hourly PVs, the halls' time
