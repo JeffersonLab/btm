@@ -106,6 +106,8 @@ BOOM. The multiplicity states overlap, so their hours needn't add up to one hour
 
 If the timeline is wrong, [correct it](state-timeline.md#correcting-the-timeline) before you
 save the accelerator hours: a correction changes the measured values, not hours already saved.
+The [Timeline Check](cross-checks.md#shift-summary) fails for a shift whose reported hours differ
+from the measured ones.
 
 ### Shift Information
 
