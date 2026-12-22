@@ -11,14 +11,39 @@
     <jsp:attribute name="stylesheets">
     </jsp:attribute>
     <jsp:attribute name="scripts">
+        <script>
+            $(document).on("click", ".default-clear-panel", function () {
+                $("#entity-id").val('');
+                $("#source").val('');
+                $("#start").val('');
+                $("#end").val('');
+                $("#date-range").val('custom').trigger('change');
+                return false;
+            });
+        </script>
     </jsp:attribute>
     <jsp:body>
         <section>
-            <s:filter-flyout-widget>
+            <s:filter-flyout-widget clearButton="true">
                 <form class="filter-form" method="get" action="cc-program-interval">
                     <fieldset>
-                        <legend>Filter</legend>
+                        <legend>Time Affected</legend>
+                        <s:date-range datetime="${true}" sevenAmOffset="${true}"/>
+                    </fieldset>
+                    <fieldset>
+                        <legend>Change</legend>
                         <ul class="key-value-list">
+                            <li>
+                                <div class="li-key">
+                                    <label for="source">Made</label>
+                                </div>
+                                <div class="li-value">
+                                    <select id="source" name="source">
+                                        <option value="">By hand or from EPICS</option>
+                                        <option value="hand"${param.source eq 'hand' ? ' selected="selected"' : ''}>By hand</option>
+                                    </select>
+                                </div>
+                            </li>
                             <li>
                                 <div class="li-key">
                                     <label for="entity-id">Interval ID</label>
@@ -45,9 +70,12 @@
             <p>Changes to the <a href="${pageContext.request.contextPath}/state-timeline">State Timeline</a>,
                 latest first: each interval added, changed or removed, by hand or from the program PV (EPICS).
                 Changes made before this history was kept are not listed.
-                <c:if test="${param.entityId != null and param.entityId ne ''}">
+                Time Affected is the time whose program a change changed, which can reach well beyond the
+                interval's start: removing an interval changes the program until the next one. Choose a
+                Time Affected range, such as a shift, to list only the changes that changed a program within it.
+                <c:if test="${selectionMessage ne ''}">
                     <a href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval">Show
-                        every interval</a>.
+                        every change</a>.
                 </c:if>
             </p>
             <c:choose>
@@ -66,6 +94,7 @@
                                 <th>Program</th>
                                 <th>Start</th>
                                 <th>Before the Change</th>
+                                <th>Time Affected</th>
                                 <th>Interval ID</th>
                                 <th>Revision ID</th>
                             </tr>
@@ -91,6 +120,24 @@
                                             <c:out value="${change.previous.program.label}"/> from
                                             <fmt:formatDate value="${change.previous.startDate}" pattern="${timePattern}"/>
                                         </c:if>
+                                    </td>
+                                    <td>
+                                        <c:forEach items="${change.spanList}" var="span">
+                                            <div class="affected-span">
+                                                <fmt:formatDate value="${span.startDate}" pattern="${timePattern}"/>
+                                                <c:choose>
+                                                    <c:when test="${span.endDate ne null}">
+                                                        to <fmt:formatDate value="${span.endDate}" pattern="${timePattern}"/>:
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <span title="To the end of the timeline when the change was made">on</span>:
+                                                    </c:otherwise>
+                                                </c:choose>
+                                                <c:out value="${span.programBefore ne null ? span.programBefore.label : 'no program'}"/>
+                                                →
+                                                <c:out value="${span.programAfter ne null ? span.programAfter.label : 'no program'}"/>
+                                            </div>
+                                        </c:forEach>
                                     </td>
                                     <td><a title="This interval's changes" href="${pageContext.request.contextPath}/reports/activity-audit/cc-program-interval?entityId=${change.ccProgramIntervalId}"><c:out value="${change.ccProgramIntervalId}"/></a></td>
                                     <td><c:out value="${change.revision.id}"/></td>

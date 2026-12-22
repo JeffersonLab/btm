@@ -6,7 +6,9 @@ import java.io.Serializable;
 import java.math.BigInteger;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import org.hibernate.envers.RevisionType;
+import org.jlab.btm.persistence.entity.CcProgramChangeSpan;
 import org.jlab.btm.persistence.entity.RevisionInfo;
 import org.jlab.btm.persistence.enumeration.TimelineProgram;
 
@@ -52,6 +54,9 @@ public class CcProgramIntervalAud implements Serializable {
 
   /** The version before this one; null for the first. Set by the service. */
   @Transient private CcProgramIntervalAud previous;
+
+  /** The time the revision affected. Set by the service. */
+  @Transient private List<CcProgramChangeSpan> spanList = List.of();
 
   public CcProgramIntervalAud() {}
 
@@ -100,6 +105,18 @@ public class CcProgramIntervalAud implements Serializable {
 
   public void setPrevious(CcProgramIntervalAud previous) {
     this.previous = previous;
+  }
+
+  /**
+   * @return The time whose program this version's revision changed; empty if it was made before
+   *     that was recorded. A revision's versions share these: they are of the change as a whole.
+   */
+  public List<CcProgramChangeSpan> getSpanList() {
+    return spanList;
+  }
+
+  public void setSpanList(List<CcProgramChangeSpan> spanList) {
+    this.spanList = spanList;
   }
 
   @Override
